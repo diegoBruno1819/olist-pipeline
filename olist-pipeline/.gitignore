@@ -1,0 +1,9 @@
+data/
+*.csv
+*.pyc
+__pycache__/
+.env
+dbt_project/target/
+dbt_project/dbt_packages/
+logs/
+.airflow/

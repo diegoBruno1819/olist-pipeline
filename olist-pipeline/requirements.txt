@@ -1,0 +1,6 @@
+apache-airflow==2.8.1
+apache-airflow-providers-postgres==5.10.0
+dbt-postgres==1.7.0
+pandas==2.1.4
+sqlalchemy==1.4.51
+psycopg2-binary==2.9.9

@@ -1,0 +1,55 @@
+name: CI — dbt tests & linting
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dbt-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: airflow
+          POSTGRES_PASSWORD: airflow
+          POSTGRES_DB: olist_dw
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install dbt-postgres==1.7.0
+
+      - name: dbt deps
+        working-directory: dbt_project
+        run: dbt deps
+
+      - name: dbt compile
+        working-directory: dbt_project
+        run: dbt compile --profiles-dir .
+        env:
+          DBT_PROFILES_DIR: .
+
+      - name: dbt run
+        working-directory: dbt_project
+        run: dbt run --profiles-dir . --target prod
+
+      - name: dbt test
+        working-directory: dbt_project
+        run: dbt test --profiles-dir . --target prod

@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: raw
+    database: olist_dw
+    schema: raw
+    description: "Capa raw — datos ingestados directamente desde CSVs de Olist por Airflow"
+    tables:
+      - name: orders
+        description: "Órdenes de compra"
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+      - name: order_items
+        description: "Ítems dentro de cada orden"
+      - name: customers
+        description: "Clientes únicos"
+        columns:
+          - name: customer_id
+            tests: [unique, not_null]
+      - name: products
+        description: "Catálogo de productos"
+        columns:
+          - name: product_id
+            tests: [unique, not_null]
+      - name: sellers
+        description: "Vendedores registrados"
+        columns:
+          - name: seller_id
+            tests: [unique, not_null]
+      - name: order_reviews
+        description: "Reseñas de órdenes"
+      - name: order_payments
+        description: "Pagos por orden"
+      - name: geolocation
+        description: "Geolocalización por código postal"
+      - name: product_translation
+        description: "Traducción de categorías de productos al inglés"
+
+models:
+  - name: stg_orders
+    description: "Órdenes limpiadas y con tipos correctos"
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['delivered', 'shipped', 'processing', 'canceled', 'invoiced', 'approved', 'created', 'unavailable']
+
+  - name: stg_order_items
+    description: "Ítems de órdenes con montos calculados"
+    columns:
+      - name: price
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+  - name: fct_sales_summary
+    description: "Fact table principal de ventas diarias entregadas"
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+
+  - name: dim_seller_performance
+    description: "Dimensión de vendedores con métricas de negocio"
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]

@@ -1,0 +1,12 @@
+olist_dw:
+  target: prod
+  outputs:
+    prod:
+      type: postgres
+      host: postgres
+      user: airflow
+      password: airflow
+      port: 5432
+      dbname: olist_dw
+      schema: marts
+      threads: 4

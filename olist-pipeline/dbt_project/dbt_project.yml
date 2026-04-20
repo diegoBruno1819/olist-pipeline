@@ -1,0 +1,20 @@
+name: 'olist_dw'
+version: '1.0.0'
+config-version: 2
+
+profile: 'olist_dw'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  olist_dw:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
